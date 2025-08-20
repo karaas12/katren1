@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" type="text/css" />
+    <title>iBica AI - Text Summarizer</title>
+  </head>
+  <body>
+    <div class="chat-container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">
+            <img src="./assets/logo.png" alt="iBica Logo" />
+            <h3>AI Summarizer</h3>
+          </div>
+          <button class="new-chat-btn" onclick="newChat()">+ New Chat</button>
+        </div>
+
+        <div class="chat-history">
+          <div class="chat-item active">
+            <div class="chat-preview">
+              <h4>Current Conversation</h4>
+              <p>Text summarization chat...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <div class="user-avatar">
+              <img src="./assets/people.png" alt="User" />
+            </div>
+            <span>AI Assistant</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Chat Area -->
+      <div class="main-chat">
+        <div class="chat-header">
+          <h2>Text Summarization Assistant</h2>
+          <p>Powered by iBica AI</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <!-- Welcome Message -->
+          <div class="message ai-message">
+            <div class="message-avatar">
+              <img src="./assets/logo.png" alt="AI" />
+            </div>
+            <div class="message-content">
+              <div class="message-text">
+                <h3>Welcome to iBica AI Text Summarizer!</h3>
+                <p>
+                  I'm here to help you summarize any text quickly and
+                  accurately. You can:
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-container">
+          <div class="input-wrapper">
+            <textarea
+              id="textInput"
+              placeholder="Paste your text here for summarization..."
+              rows="4"
+              onkeydown="handleKeyDown(event)"
+            ></textarea>
+            <div class="input-actions">
+              <button class="attach-btn" title="Attach file">📎</button>
+              <button
+                class="send-btn"
+                onclick="sendMessage()"
+                title="Send message"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M7 11L12 6L17 11M12 18V7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="input-footer">
+            <p>
+              Press <kbd>Shift + Enter</kbd> for new line, <kbd>Enter</kbd> to
+              send
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let messageCounter = 0;
+
+      function newChat() {
+        const chatMessages = document.getElementById("chatMessages");
+        chatMessages.innerHTML = `
+          <div class="message ai-message">
+            <div class="message-avatar">
+              <img src="./assets/logo.png" alt="AI" />
+            </div>
+            <div class="message-content">
+              <div class="message-text">
+                <h3>Welcome to iBica AI Text Summarizer! 🤖</h3>
+                <p>I'm here to help you summarize any text quickly and accurately. You can:</p>
+                <ul>
+                  <li>✨ Paste long articles, documents, or text</li>
+                  <li>📝 Get concise, well-structured summaries</li>
+                  <li>🎯 Specify the type of summary you need</li>
+                  <li>📊 Ask for bullet points, key insights, or detailed analysis</li>
+                </ul>
+                <p><strong>How to get started:</strong> Simply paste your text below and I'll provide a comprehensive summary!</p>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("textInput").value = "";
+      }
+
+      function handleKeyDown(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendMessage();
+        }
+      }
+
+      function sendMessage() {
+        const textInput = document.getElementById("textInput");
+        const message = textInput.value.trim();
+
+        if (!message) return;
+
+        const chatMessages = document.getElementById("chatMessages");
+
+        // Add user message
+        addMessage("user", message);
+
+        // Clear input
+        textInput.value = "";
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Simulate AI response
+        setTimeout(() => {
+          hideTypingIndicator();
+          generateSummary(message);
+        }, 1500);
+      }
+
+      function addMessage(type, content, isTyping = false) {
+        const chatMessages = document.getElementById("chatMessages");
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${type}-message${
+          isTyping ? " typing" : ""
+        }`;
+
+        if (type === "user") {
+          messageDiv.innerHTML = `
+            <div class="message-content">
+              <div class="message-text">${content}</div>
+            </div>
+            <div class="message-avatar">
+              <img src="./assets/people.png" alt="User" />
+            </div>
+          `;
+        } else {
+          messageDiv.innerHTML = `
+            <div class="message-avatar">
+              <img src="./assets/logo.png" alt="AI" />
+            </div>
+            <div class="message-content">
+              <div class="message-text">${content}</div>
+            </div>
+          `;
+        }
+
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        return messageDiv;
+      }
+
+      function showTypingIndicator() {
+        const typingMessage = addMessage(
+          "ai",
+          `
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <p>Analyzing and summarizing your text...</p>
+        `,
+          true
+        );
+        typingMessage.id = "typing-indicator";
+      }
+
+      function hideTypingIndicator() {
+        const typingIndicator = document.getElementById("typing-indicator");
+        if (typingIndicator) {
+          typingIndicator.remove();
+        }
+      }
+
+      function generateSummary(text) {
+        // This is a mock summarization - in a real app, you'd call an AI API
+        const wordCount = text.split(" ").length;
+        const sentences = text
+          .split(/[.!?]+/)
+          .filter((s) => s.trim().length > 0);
+        const keyPhrases = extractKeyPhrases(text);
+
+        const summary = `
+          <div class="summary-container">
+            <h3>📝 Summary</h3>
+            <div class="summary-stats">
+              <span class="stat">📊 Original: ${wordCount} words</span>
+              <span class="stat">📄 Sentences: ${sentences.length}</span>
+              <span class="stat">⚡ Reduction: ~${Math.round(
+                (1 - 50 / wordCount) * 100
+              )}%</span>
+            </div>
+            
+            <div class="summary-content">
+              <h4>🎯 Key Points:</h4>
+              <ul>
+                ${keyPhrases.map((phrase) => `<li>${phrase}</li>`).join("")}
+              </ul>
+              
+              <h4>📋 Concise Summary:</h4>
+              <p>${generateMockSummary(text)}</p>
+            </div>
+            
+            <div class="summary-actions">
+              <button onclick="copyToClipboard(this)" class="action-btn">📋 Copy</button>
+              <button onclick="downloadSummary(this)" class="action-btn">💾 Download</button>
+              <button onclick="regenerateSummary()" class="action-btn">🔄 Regenerate</button>
+            </div>
+          </div>
+        `;
+
+        addMessage("ai", summary);
+      }
+
+      function extractKeyPhrases(text) {
+        // Simple key phrase extraction (mock)
+        const words = text
+          .toLowerCase()
+          .split(/\W+/)
+          .filter((w) => w.length > 4);
+        const commonWords = [
+          "this",
+          "that",
+          "with",
+          "have",
+          "will",
+          "been",
+          "from",
+          "they",
+          "would",
+          "there",
+        ];
+        const filteredWords = words.filter((w) => !commonWords.includes(w));
+        const uniqueWords = [...new Set(filteredWords)].slice(0, 5);
+
+        return uniqueWords.map(
+          (word) => `Key topic related to "${word}" identified in the text`
+        );
+      }
+
+      function generateMockSummary(text) {
+        const sentences = text
+          .split(/[.!?]+/)
+          .filter((s) => s.trim().length > 0);
+        const firstSentence = sentences[0]?.trim() || "";
+        const lastSentence = sentences[sentences.length - 1]?.trim() || "";
+
+        return `This text discusses ${firstSentence.toLowerCase()}. The main points cover various aspects of the topic, providing insights and information. ${lastSentence} The content can be condensed while maintaining the core message and important details.`;
+      }
+
+      function copyToClipboard(button) {
+        const summaryText = button
+          .closest(".summary-container")
+          .querySelector(".summary-content").innerText;
+        navigator.clipboard.writeText(summaryText);
+        button.innerHTML = "✅ Copied!";
+        setTimeout(() => {
+          button.innerHTML = "📋 Copy";
+        }, 2000);
+      }
+
+      function downloadSummary(button) {
+        const summaryText = button
+          .closest(".summary-container")
+          .querySelector(".summary-content").innerText;
+        const blob = new Blob([summaryText], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "summary.txt";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function regenerateSummary() {
+        addMessage(
+          "ai",
+          `
+          <div class="summary-container">
+            <h3>🔄 Regenerated Summary</h3>
+            <p>Here's an alternative summary with a different perspective:</p>
+            <div class="summary-content">
+              <p>This regenerated summary provides a fresh take on the content, highlighting different aspects and presenting the information from an alternative viewpoint while maintaining accuracy and relevance.</p>
+            </div>
+          </div>
+        `
+        );
+      }
+    </script>
+  </body>
+</html>
